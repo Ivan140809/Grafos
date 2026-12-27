@@ -1,5 +1,15 @@
 # Grafos
 
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](https://isocpp.org/)
+[![GCC](https://img.shields.io/badge/GCC-g%2B%2B-A42E2B?style=for-the-badge&logo=gnu&logoColor=white)](https://gcc.gnu.org/)
+![Templates](https://img.shields.io/badge/Plantillas-Grafo%3CT%3E-6A1B9A?style=for-the-badge)
+![Grafo](https://img.shields.io/badge/Grafo-Dirigido%20%7C%20No%20dirigido-37474F?style=for-the-badge)
+
+![Recorridos](https://img.shields.io/badge/Recorridos-BFS%20%7C%20DFS%20%7C%20Niveles-0277BD?style=for-the-badge)
+![Caminos mínimos](https://img.shields.io/badge/Caminos%20m%C3%ADnimos-Dijkstra%20%7C%20Floyd--Warshall-EF6C00?style=for-the-badge)
+![Expansión mínima](https://img.shields.io/badge/Expansi%C3%B3n%20m%C3%ADnima-Prim%20%7C%20Kruskal-2E7D32?style=for-the-badge)
+![Caminos](https://img.shields.io/badge/Caminos-Euler%20%7C%20Hamilton-AD1457?style=for-the-badge)
+
 Este proyecto implementa una estructura de grafo genérico en C++ con algoritmos de recorrido determinados en el grafo.
 
 ## Estructura del proyecto
