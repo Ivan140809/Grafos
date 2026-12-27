@@ -39,6 +39,6 @@ public:
   int gradoSalida();
 };
 
-#include "Nodo.hxx"
+#include "../src/Nodo.hxx"
 
 #endif

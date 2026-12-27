@@ -1,7 +1,7 @@
 #ifndef NODO_HXX
 #define NODO_HXX
 
-#include "Nodo.h"
+#include "../includes/Nodo.h"
 
 using namespace std;
 

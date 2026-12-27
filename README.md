@@ -4,6 +4,7 @@
 [![GCC](https://img.shields.io/badge/GCC-g%2B%2B-A42E2B?style=for-the-badge&logo=gnu&logoColor=white)](https://gcc.gnu.org/)
 ![Templates](https://img.shields.io/badge/Plantillas-Grafo%3CT%3E-6A1B9A?style=for-the-badge)
 ![Grafo](https://img.shields.io/badge/Grafo-Dirigido%20%7C%20No%20dirigido-37474F?style=for-the-badge)
+![Estado](https://img.shields.io/badge/Estado-Finalizado-brightgreen?style=for-the-badge)
 
 ![Recorridos](https://img.shields.io/badge/Recorridos-BFS%20%7C%20DFS%20%7C%20Niveles-0277BD?style=for-the-badge)
 ![Caminos mínimos](https://img.shields.io/badge/Caminos%20m%C3%ADnimos-Dijkstra%20%7C%20Floyd--Warshall-EF6C00?style=for-the-badge)
@@ -16,8 +17,8 @@ Este proyecto implementa una estructura de grafo genérico en C++ con algoritmos
 
 - `includes/Grafo.h`: declaracion de la clase `Grafo` y sus métodos.
 - `includes/Nodo.h`: declaracion de la clase `Nodo` y la estructura `Arista`.
-- `src /Grafo.hxx`: implementacion de los algoritmos del grafo.
-- `src /Nodo.hxx`: implementacion de la clase `Nodo`.
+- `src/Grafo.hxx`: implementacion de los algoritmos del grafo.
+- `src/Nodo.hxx`: implementacion de la clase `Nodo`.
 
 ## Algoritmos soportados
 ### Recorridos
@@ -65,16 +66,19 @@ Este proyecto implementa una estructura de grafo genérico en C++ con algoritmos
    ```cpp
    g.prim(1);
    g.kruskal();
+   g.dikjstra(1, 2);
+   g.floydWarshall();
    g.euler(1);
    g.hamilton(1);
    ```
 
 ## Compilacion
 
-Compila con C++17, incluyendo el directorio `includes`:
+Compila con C++17 desde la raíz del proyecto:
 
 ```bash
-g++ -std=c++17 -I. main.cpp -o main
+g++ -std=c++17 main.cpp -o main
+./main
 ```
 
 Asegúrate de que tu archivo principal incluya `includes/Grafo.h`.

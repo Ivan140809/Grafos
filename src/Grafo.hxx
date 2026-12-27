@@ -1,13 +1,18 @@
 #ifndef GRAFO_HXX
 #define GRAFO_HXX
 
-#include "Grafo.h"
+#include "../includes/Grafo.h"
+#include <algorithm>
+#include <climits>
+#include <functional>
 #include <iostream>
 #include <vector>
 #include <list>
 #include <queue>
 #include <stack>
-#include "Nodo.h"
+#include <tuple>
+#include <utility>
+#include "../includes/Nodo.h"
 
 using namespace std;
 
@@ -340,46 +345,52 @@ void Grafo<T>::recorridoPlano() {
 template <class T>
 void Grafo<T>::dikjstra(T origen, T destino) {
     int n = tamano();
-    vector<int> distancias(n, INT_MAX);
-    priority_queue<pair<int, Nodo<T>*>, vector<pair<int, Nodo<T>*>>, greater<pair<int, Nodo<T>*>>> pq;
-    distancias[origen] = 0;
-    pq.push({0, buscarNodo(origen)});
-    int posOrigen= -1;
-    for(int i =0;i<n;i++) { 
-        if(nodos[i]->getDato() == origen) {
+    int posOrigen = -1;
+    int posDestino = -1;
+    for (int i = 0; i < n; i++) {
+        if (nodos[i]->getDato() == origen) {
             posOrigen = i;
-            break;
+        }
+        if (nodos[i]->getDato() == destino) {
+            posDestino = i;
         }
     }
-    if(posOrigen == -1) {
+    if (posOrigen == -1) {
         cout << "El nodo de origen no existe." << endl;
         return;
     }
+    if (posDestino == -1) {
+        cout << "El nodo de destino no existe." << endl;
+        return;
+    }
+
+    // Las distancias se indexan por la posicion del nodo, no por su valor.
+    vector<int> distancias(n, INT_MAX);
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+    distancias[posOrigen] = 0;
+    pq.push({0, posOrigen});
 
     while (!pq.empty()) {
-     T u = pq.top().second->getDato();
-     T d = pq.top().first;    
-     pq.pop();
-     if (u == destino) {
-        cout << "Distancia más corta: " <<d<< endl;
-        return;
-     }
-     if (d>distancias[u]) {
-        continue;
-     }
-     for(int i = 0; i<n; i++) {
-        T v = nodos[i]->getDato();
-        if(existeArista(u,v)) {
-            int peso = pesoArista(u,v);
-            if(distancias[u] + peso < distancias[v]) {
-                distancias[v] = distancias[u] + peso;
-                pq.push({distancias[v], nodos[i]});
+        int d = pq.top().first;
+        int u = pq.top().second;
+        pq.pop();
+        if (d > distancias[u]) {
+            continue;
+        }
+        if (u == posDestino) {
+            cout << "Distancia más corta: " << d << endl;
+            return;
+        }
+        cout << "Nodo: " << nodos[u]->getDato() << " Distancia: " << d << endl;
+        for (int v = 0; v < n; v++) {
+            if (nodos[u]->esAdyacente(nodos[v])) {
+                int peso = nodos[u]->peso(nodos[v]);
+                if (d + peso < distancias[v]) {
+                    distancias[v] = d + peso;
+                    pq.push({distancias[v], v});
+                }
             }
         }
-     }
-     if (d == distancias[u]) {
-     cout << "Nodo: " << u << "Distancia: " << d << endl;
-     } 
     }
     cout << "No se encontró un camino desde " << origen << " hasta " << destino << endl;
 }
@@ -527,9 +538,6 @@ void Grafo<T>::kruskal() {
 template <class T>
 void Grafo<T>::euler(T inicio) {
     int n = tamano();
-    vector<int> grado(n, 0);
-    int aristas = 0;
-    vector<vector<bool>> matrizAdyacencia(n, vector<bool>(n, false));
     int inicioPos = -1;
     for (int i = 0; i < n; i++) {
         if (nodos[i]->getDato() == inicio) {
@@ -537,55 +545,91 @@ void Grafo<T>::euler(T inicio) {
             break;
         }
     }
+    if (inicioPos == -1) {
+        cout << "El nodo de inicio no existe." << endl;
+        return;
+    }
 
+    // En un grafo no dirigido solo se usa salida, que guarda el grado del nodo.
+    vector<int> salida(n, 0);
+    vector<int> entrada(n, 0);
+    size_t totalAristas = 0;
+    vector<vector<bool>> matrizAdyacencia(n, vector<bool>(n, false));
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
-            if (existeArista(nodos[i]->getDato(), nodos[j]->getDato())) {
-                matrizAdyacencia[i][j] = true;
-                grado[i]++;
-                aristas++;
+            if (!nodos[i]->esAdyacente(nodos[j])) {
+                continue;
+            }
+            matrizAdyacencia[i][j] = true;
+            if (dirigido) {
+                salida[i]++;
+                entrada[j]++;
+                totalAristas++;
+            } else if (i <= j) {
+                salida[i]++;
+                salida[j]++;
+                totalAristas++;
             }
         }
     }
-    if(!this->dirigido){
-        int totalAristas = aristas / 2;
-    }
-    int verticesImpares = 0;
-    int nodoInicio = inicioPos;
-    for (int i=0; i<n;i++) {
-        if (grado[i] % 2 != 0) {
-            verticesImpares++;
-            if (nodoInicio == -1) {
-                nodoInicio = i;
+
+    // Nodos desde los que es obligatorio empezar (vacio si hay circuito).
+    vector<int> iniciosValidos;
+    int finales = 0;
+    bool existe = true;
+    for (int i = 0; i < n; i++) {
+        if (dirigido) {
+            int diferencia = salida[i] - entrada[i];
+            if (diferencia == 1) {
+                iniciosValidos.push_back(i);
+            } else if (diferencia == -1) {
+                finales++;
+            } else if (diferencia != 0) {
+                existe = false;
             }
+        } else if (salida[i] % 2 != 0) {
+            iniciosValidos.push_back(i);
         }
     }
-    if (verticesImpares != 0 && verticesImpares != 2) {
+    if (dirigido) {
+        existe = existe && iniciosValidos.size() <= 1 && finales <= 1;
+    } else {
+        existe = iniciosValidos.size() <= 2;
+    }
+    if (!existe) {
         cout << "No existe un camino euleriano." << endl;
         return;
     }
-    stack <int> pila;
+    if (!iniciosValidos.empty() &&
+        find(iniciosValidos.begin(), iniciosValidos.end(), inicioPos) == iniciosValidos.end()) {
+        cout << "No existe un camino euleriano desde " << inicio << "." << endl;
+        return;
+    }
+
+    stack<int> pila;
     vector<int> camino;
-    pila.push(nodoInicio);
+    pila.push(inicioPos);
     while (!pila.empty()) {
-        int v=0;
-        int u =pila.top();
-        for (v=0; v<n; v++) {
-            if (matrizAdyacencia[u][v]) {
-                break;
-            }
+        int u = pila.top();
+        int v = 0;
+        while (v < n && !matrizAdyacencia[u][v]) {
+            v++;
         }
-        if (v==n) {
+        if (v == n) {
             camino.push_back(u);
             pila.pop();
         } else {
             matrizAdyacencia[u][v] = false;
-            if (!this->dirigido) {
+            if (!dirigido) {
                 matrizAdyacencia[v][u] = false;
             }
             pila.push(v);
         }
-
+    }
+    // Si quedaron aristas sin recorrer, no son alcanzables desde el inicio.
+    if (camino.size() != totalAristas + 1) {
+        cout << "No existe un camino euleriano desde " << inicio << "." << endl;
+        return;
     }
     cout << "Camino Euleriano: ";
     for (int i = camino.size() - 1; i >= 0; i--) {

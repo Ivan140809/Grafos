@@ -36,8 +36,14 @@ int main() {
     std::cout << "Ejecutando Kruskal:" << std::endl;
     g.kruskal();
 
-    std::cout << "Ejecutando Euler desde 1:" << std::endl;
-    g.euler(1);
+    std::cout << "Ejecutando Dijkstra de 1 a 5:" << std::endl;
+    g.dikjstra(1, 5);
+
+    std::cout << "Ejecutando Floyd-Warshall:" << std::endl;
+    g.floydWarshall();
+
+    std::cout << "Ejecutando Euler desde 2:" << std::endl;
+    g.euler(2);
 
     std::cout << "Ejecutando Hamilton desde 1:" << std::endl;
     g.hamilton(1);

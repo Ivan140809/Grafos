@@ -45,5 +45,5 @@ public:
     void hamilton(T inicio);
 };
 
-#include "Grafo.hxx"
+#include "../src/Grafo.hxx"
 #endif
